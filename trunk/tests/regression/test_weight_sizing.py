@@ -16,7 +16,7 @@ def test_final_reserve_recomputes_on_converged_fuel():
     # and collapsed to a few kg).
     flags, kwargs = sc.traditional_config()
     kwargs = copy.deepcopy(kwargs)
-    kwargs['EnergyInput']['Contingency Fuel'] = 0
+    kwargs['EnergyInput'].pop('Contingency Fuel', None)   # 0 now means no reserve
     aircraft = design_from_config(flags, kwargs)
     assert aircraft.weight.final_reserve == pytest.approx(0.05 * aircraft.weight.Wf, rel=1e-3)
     assert aircraft.weight.final_reserve > 50.0          # not the frozen ~5 kg

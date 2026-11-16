@@ -438,12 +438,11 @@ class Mission:
 
     def _lapsed_engine_peak(self, times, P_shaft):
         """Largest ``P_shaft / PowerLapse(h)`` over the mission points ``times`` [W]: the
-        sea-level rating that gives full power at every point. Used for the Class-II gas
-        turbine, whose ``PowerLapse`` is the map's own lapse (``Powertrain.WeightPowertrain``);
-        -1 (not computed) for the other gas turbines, which are rated from ``Max_PEng``."""
+        sea-level rating that gives full power at every point (``Powertrain.WeightPowertrain``).
+        The point that needs the largest engine is not, in general, the point of largest
+        shaft power: a climb near the ceiling needs less power than the initial climb but
+        has much less of the rating available."""
         pt = self.aircraft.powertrain
-        if not pt.gas_turbine_has_map_lapse():
-            return -1
         lapse = np.array([pt.PowerLapse(self.profile.Altitude(t), 0) for t in times])
         return float(np.max(np.asarray(P_shaft) / lapse)) if len(times) else -1
 
@@ -1399,16 +1398,20 @@ class Mission:
             # integrate sequentially
             self.integral_solution = []
             times = np.append(self.profile.Breaks,self.profile.MissionTime2)
+            self.Ef_mission = None
             for i in range(len(times)-1):
                 sol = integrate.solve_ivp(model,[times[i], times[i+1]],y0,method=method,rtol=rtol, dense_output=True)
                 self.integral_solution.append(sol) 
                 y0 = [sol.y[0][-1],sol.y[1][-1],sol.y[2][-1]]
-                if times[i+1] == self.aircraft.mission.profile.BreaksDescent:
+                # end of the mission phase (any number of descent segments)
+                if np.isclose(times[i+1], self.profile.MissionTime, rtol=0.0, atol=1e-6):
                     self.Ef_mission = sol.y[0][-1]
     
             self.Ef = sol.y[0]
             self.EBat = sol.y[1]
             self.Beta = sol.y[2]
+            if self.Ef_mission is None:
+                self.Ef_mission = self.Ef[-1]
     
             self.Ef_diversion = self.Ef[-1] - self.Ef_mission
 
@@ -1492,7 +1495,8 @@ class Mission:
                                       method='BDF', rtol=1e-5, dense_output=True)
             self.integral_solution.append(sol)
             y0 = [sol.y[0][-1], sol.y[1][-1], sol.y[2][-1]]
-            if times[i + 1] == self.profile.BreaksDescent:
+            # end of the mission phase (any number of descent segments)
+            if np.isclose(times[i + 1], self.profile.MissionTime, rtol=0.0, atol=1e-6):
                 self.Ef_mission = sol.y[0][-1]
 
         self.Ef = sol.y[0]

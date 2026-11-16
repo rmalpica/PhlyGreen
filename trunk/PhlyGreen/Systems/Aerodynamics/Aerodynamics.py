@@ -94,6 +94,9 @@ class Aerodynamics:
         self.Cl_TO = self.aircraft.AerodynamicsInput['Take Off Cl']
         self.ClMin = self.aircraft.AerodynamicsInput['Minimum Cl']
         self.Cd_0 = self.aircraft.AerodynamicsInput['Cd0']
+        # Lift-dependent viscous drag factor of the analytic polars:
+        # Cd = Cd0 + (kv + 1/(pi AR e)) Cl^2 - 2 kv ClMin Cl  (default 0.01).
+        self.kv = self.aircraft.AerodynamicsInput.get('Kv', 0.01)
 
         if self.polar == 'compressible':
             # Wing geometry driving the Korn drag-divergence Mach number. Defaults describe a

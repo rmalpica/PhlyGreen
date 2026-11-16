@@ -47,8 +47,10 @@ residual = W_TO_new - W_TO    →    brenth drives residual → 0
 ```
 
 The bracket defaults to the full range and falls back to a grid‑scan if the endpoints don't bracket
-a sign change (so pathological sweeps still converge); `MissionInput` keys
-`Brenth Lower/Upper Limit` override it.
+a sign change (so pathological sweeps still converge). The Hybrid loop starts from 10–60 t
+and widens the scan to 1–300 t if that holds no root. `MissionConfig.wto_lower_limit` /
+`wto_upper_limit` (`MissionInput` keys `Brenth Lower/Upper Limit`) override the bracket, which
+is then used as given.
 
 ---
 

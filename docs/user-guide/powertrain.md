@@ -524,6 +524,36 @@ def PowerLapse(self,altitude,DISA):
         return lapse
 ```
 
+**Flat-rated engine.** `EnergyConfig.gt_flat_rating_altitude` = \(h_f\) [m] keeps the
+sea-level power up to \(h_f\) and lapses above it:
+
+\[
+\alpha(h) = \left(\frac{\rho(\max(h, h_f))}{\rho(h_f)}\right)^n .
+\]
+
+It applies to the constraint diagram and to the engine rating alike. It is ignored, with a
+warning, with the Class-II gas-turbine map, which has its own lapse.
+
+### Engine rating (Traditional / Hybrid)
+
+`Powertrain.WeightPowertrain` rates the gas turbine at the largest of
+
+1. the mission shaft power referred to sea level **point by point**,
+   `max P_shaft(t) / PowerLapse(h(t))` (`mission.Max_PEng_lapsed`). The point that needs the
+   largest engine is not, in general, the point of largest shaft power: in the ATR example the
+   largest shaft power is at 1,200 m, but the climb near 8,000 m, with 53 % of the rating
+   available, needs 16 % more installed power;
+2. the take-off / OEI shaft power `TO_PP`, referred to sea level at the take-off altitude;
+3. with `EnergyConfig.rate_engine_on_constraint_diagram=True` only, the constraint-diagram
+   power `DesignPW * WTO` (already referred to sea level), converted to shaft power at the
+   take-off condition. The engine carries all of it: in a Hybrid it is converted with
+   phi = 0, so the serial generator, PMAD and motor losses are included and the battery
+   takes no share.
+
+The candidates are stored in `powertrain.engine_sizing_cases`. Without (3), requirements
+that the mission and the take-off / OEI cases do not fly (an AEO climb rate, a turn, a
+ceiling) do not size the engine. The default is off, so existing designs are unchanged.
+
 ### Thrust lapse (turbofan)
 
 A turbofan's available **thrust** falls with altitude *and* with Mach number, so the

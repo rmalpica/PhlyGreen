@@ -28,8 +28,9 @@ from PhlyGreen.config import (
 # The take-off field length, the AEO-climb speed and the climb schedule below reproduce the
 # published ATR 42-600 figures (ATR factsheet: take-off distance 1,107 m at MTOW/ISA/SL,
 # optimum climb speed 160 KCAS, rate of climb 1,851 ft/min at ISA/SL/MTOW, 12.7 min to FL170).
-# With them the kerosene baseline lands within ~4 % of the real aircraft (3.11 vs 3.22 MW
-# installed take-off power, OEW 11.2 vs 11.55 t).
+# With them the kerosene baseline lands within ~2 % of the real MTOW and OEW (18.2 vs 18.6 t,
+# 11.57 vs 11.55 t) and 3 % above the highest published rating (3.68 vs 3.58 MW, 2 x 2,400 SHP
+# one-engine take-off / max continuous); see docs/user-guide/reference-aircraft.md.
 def _constraints():
     return ConstraintsConfig(disa=0.0, phases={
         'Cruise':       {'Speed': 0.5, 'Speed Type': 'Mach', 'Beta': 0.95, 'Altitude': 8000.},

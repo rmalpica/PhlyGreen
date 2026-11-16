@@ -57,6 +57,11 @@ class MissionConfig(DictConfig):
     # fuel-cell ambient state and the TMS ram air. The constraint diagram has its own
     # deviation, ConstraintsConfig.disa.
     disa: Optional[float] = None
+    # bracket [kg] of the take-off-weight solver (Brent's method); default: the loop's own
+    # (1-300 t; 10-60 t for Hybrid, widened to 1-300 t if it holds no root). A bracket set
+    # here is used as given.
+    wto_lower_limit: Optional[float] = None
+    wto_upper_limit: Optional[float] = None
 
     _KEY_MAP = {
         "range_mission": "Range Mission",
@@ -73,6 +78,8 @@ class MissionConfig(DictConfig):
         "takeoff_power_fraction": "Takeoff Power Fraction",
         "taxi_phi": "Taxi Supplied Power Ratio",
         "disa": "DISA",
+        "wto_lower_limit": "Brenth Lower Limit",
+        "wto_upper_limit": "Brenth Upper Limit",
     }
 
     def __post_init__(self):
@@ -84,8 +91,15 @@ class MissionConfig(DictConfig):
             v = getattr(self, n)
             if v is not None and v < 0:
                 raise ConfigError(f"{n} must be >= 0, got {v!r}")
-        for n in ("range_mission", "range_diversion", "payload_weight", "crew_weight"):
+        for n in ("range_mission", "range_diversion", "payload_weight",
+                  "wto_lower_limit", "wto_upper_limit"):
             _check_positive(n, getattr(self, n))
+        if self.crew_weight is not None and self.crew_weight < 0:
+            raise ConfigError(f"crew_weight must be >= 0, got {self.crew_weight!r}")
+        if (self.wto_lower_limit is not None and self.wto_upper_limit is not None
+                and self.wto_lower_limit >= self.wto_upper_limit):
+            raise ConfigError("wto_lower_limit must be below wto_upper_limit, got "
+                              f"{self.wto_lower_limit!r} >= {self.wto_upper_limit!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -97,7 +111,7 @@ class EnergyConfig(DictConfig):
     """Powertrain energy and efficiency parameters (``EnergyInput``)."""
 
     Ef: float = None                          # fuel specific energy [J/kg]
-    contingency_fuel: float = None            # final reserve [kg]
+    contingency_fuel: float = None            # final reserve [kg]; None = 5 % of the mission fuel, 0 = none
     eta_gas_turbine_model: Optional[str] = None
     eta_gas_turbine: Optional[float] = None
     eta_gearbox: Optional[float] = None
@@ -168,6 +182,14 @@ class EnergyConfig(DictConfig):
     # (recharging) when propulsive demand is lower and covers the deficit when it is higher.
     gt_rated_power: Optional[float] = None            # constant serial GT shaft power [W]
     battery_charge_efficiency: Optional[float] = None  # in-flight recharge efficiency [-] (default 1.0)
+    # --- Class-I gas-turbine rating (Traditional / Hybrid) ---
+    # flat-rated engine: sea-level power up to this altitude [m], (rho/rho_flat)^0.75 above;
+    # None = (rho/rho_0)^0.75 everywhere. Ignored with the Class-II gas-turbine map.
+    gt_flat_rating_altitude: Optional[float] = None
+    # True: the engine rating also covers the constraint-diagram power DesignPW * WTO,
+    # carried by the engine alone (Hybrid: no battery share). Default False: mission peak
+    # and take-off / OEI only.
+    rate_engine_on_constraint_diagram: Optional[bool] = None
     # --- turbofan (Configuration 'Turbofan') ---
     # The turbofan is a single overall-efficiency node in the powertrain graph:
     # eta_o = F*V/(mdot_f*LHV), which is exactly equivalent to a TSFC map since
@@ -223,6 +245,8 @@ class EnergyConfig(DictConfig):
         "propeller_rpm": "Propeller RPM",
         "gt_rated_power": "GT Rated Power",
         "battery_charge_efficiency": "Battery Charge Efficiency",
+        "gt_flat_rating_altitude": "GT Flat Rating Altitude",
+        "rate_engine_on_constraint_diagram": "Rate Engine On Constraint Diagram",
         "turbofan_design_thrust": "Turbofan Design Thrust",
         "engine_thrust_to_weight": "Engine Thrust to Weight",
         "opr": "OPR",
@@ -231,6 +255,11 @@ class EnergyConfig(DictConfig):
 
     def __post_init__(self):
         _check_positive("Ef", self.Ef)
+        if self.gt_flat_rating_altitude is not None and self.gt_flat_rating_altitude < 0:
+            raise ConfigError("gt_flat_rating_altitude must be >= 0, got "
+                              f"{self.gt_flat_rating_altitude!r}")
+        if self.contingency_fuel is not None and self.contingency_fuel < 0:
+            raise ConfigError(f"contingency_fuel must be >= 0, got {self.contingency_fuel!r}")
         for n in ("eta_gas_turbine", "eta_gearbox", "eta_propulsive", "eta_electric_motor",
                   "eta_electric_motor_1", "eta_electric_motor_2", "eta_pmad", "eta_fuel_cell"):
             _check_efficiency(n, getattr(self, n))
@@ -383,6 +412,11 @@ class AerodynamicsConfig(DictConfig):
     wing_sweep: Optional[float] = None          # quarter-chord sweep [deg]
     thickness_to_chord: Optional[float] = None  # mean t/c [-]
     korn_kappa: Optional[float] = None          # airfoil technology factor: 0.87 conventional, 0.95 supercritical
+    # lift-dependent viscous drag factor of the analytic polars (default 0.01):
+    # Cd = cd0 + (kv + 1/(pi AR e_osw)) Cl^2 - 2 kv minimum_cl Cl.
+    # A published polar Cd = Cd0' + k (Cl - Cl0)^2 maps to kv*minimum_cl = k*Cl0,
+    # kv + 1/(pi AR e_osw) = k and cd0 = Cd0' + k Cl0^2.
+    kv: Optional[float] = None
 
     _KEY_MAP = {
         "take_off_cl": "Take Off Cl",
@@ -394,10 +428,13 @@ class AerodynamicsConfig(DictConfig):
         "wing_sweep": "Wing Sweep",
         "thickness_to_chord": "Thickness to Chord",
         "korn_kappa": "Korn Kappa",
+        "kv": "Kv",
     }
 
     def __post_init__(self):
         _check_positive("cd0", self.cd0)
+        if self.kv is not None and self.kv < 0:
+            raise ConfigError(f"kv must be >= 0, got {self.kv!r}")
         if self.analytic_polar is None and self.numerical_polar is None:
             raise ConfigError("Aerodynamics requires either analytic_polar or numerical_polar")
 

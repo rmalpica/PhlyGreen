@@ -44,6 +44,12 @@ class Powertrain:
         self.WElectric = None
         #components rating
         self.engineRating = None
+        # Class-I gas-turbine rating options (EnergyInput 'GT Flat Rating Altitude' and
+        # 'Rate Engine On Constraint Diagram'); defaults keep the historical rating.
+        self.gt_flat_rating_altitude = None   # [m]; None = no flat rating
+        self.rate_engine_on_constraint_diagram = False
+        self.engine_sizing_cases = {}         # candidate gas-turbine ratings [W], by case
+        self._warned_flat_rating_map = False
         #optional Class-II efficiency models (EfficiencyModel objects). When set, they
         #make the corresponding graph efficiency depend on the operating point
         #(altitude, velocity, power). Left as None -> the constant Eta* values are used,
@@ -372,6 +378,10 @@ class Powertrain:
         self.SPowerPMAD = self.aircraft.EnergyInput.get('Specific Power PMAD', None)
         # Serial-hybrid generator specific power [W/kg]; defaults to the motor value.
         self.SPowerGenerator = self.aircraft.EnergyInput.get('Specific Power Generator', None)
+        # Gas-turbine rating options (see PowerLapse and WeightPowertrain).
+        self.gt_flat_rating_altitude = self.aircraft.EnergyInput.get('GT Flat Rating Altitude', None)
+        self.rate_engine_on_constraint_diagram = bool(
+            self.aircraft.EnergyInput.get('Rate Engine On Constraint Diagram', False))
 
 
         # Optional constant fuel-cell system efficiency (used by PowerRatioFuelCellBattery only;
@@ -840,11 +850,23 @@ class Powertrain:
         it is the map's own lapse, the ISA pressure ratio ``delta(h)`` of
         ``gas_turbine_surrogate._isa_pressure_ratio`` (no Mach or ``DISA`` dependence, as in
         the deck), so the engine is rated with the full power it has on the map.
+
+        Flat rating (``EnergyInput['GT Flat Rating Altitude']`` = ``h_f`` [m], Class-I only):
+        the engine keeps its sea-level power up to ``h_f`` and lapses above it as
+        ``(rho(h)/rho(h_f))**0.75``. Ignored, with a warning, with the Class-II map.
         """
         if self.gas_turbine_has_map_lapse():
+            if self.gt_flat_rating_altitude is not None and not self._warned_flat_rating_map:
+                warnings.warn("'GT Flat Rating Altitude' is ignored with the Class-II gas-turbine "
+                              "map, which uses its own lapse.", stacklevel=2)
+                self._warned_flat_rating_map = True
             from .gas_turbine_surrogate import _isa_pressure_ratio
             return _isa_pressure_ratio(Units.mToft(altitude))
         n = 0.75
+        if self.gt_flat_rating_altitude is not None:
+            h_flat = self.gt_flat_rating_altitude
+            return (ISA.atmosphere.RHOstd(np.maximum(altitude, h_flat), DISA)
+                    / ISA.atmosphere.RHOstd(h_flat, DISA))**n
         lapse = (ISA.atmosphere.RHOstd(altitude,DISA)/ISA.atmosphere.RHOstd(0.0,DISA))**n
         return lapse
 
@@ -1174,19 +1196,45 @@ class Powertrain:
             sp = sp[0] if sp else None
         return float(sp) if sp else 10000.0
 
-    def _map_lapse_engine_rating(self):
-        """Sea-level shaft rating [W] of a Class-II gas turbine: the largest full-power
-        requirement on the map, ``P_shaft / delta(h)``, over every mission point
-        (``mission.Max_PEng_lapsed``) and the take-off / OEI shaft power ``TO_PP`` at the
-        take-off altitude. The map's available power ``rating * delta(h)`` then covers the
-        whole mission (no point is power-limited)."""
+    def _constraint_diagram_shaft_power(self, WTO):
+        """Gas-turbine sea-level shaft power [W] asked for by the constraint-diagram design
+        point. ``DesignPW * WTO`` is the propulsive power, already referred to sea level by
+        :meth:`SizingDenominator`. The engine carries all of it (phi = 0 in a Hybrid, so the
+        serial chain's motor, PMAD and generator losses are included). The shaft-to-
+        propulsive ratio is taken at the take-off condition, as for ``mission.TO_PP``."""
+        P_prop = self.aircraft.DesignPW * WTO
+        to_alt, to_vel = self.aircraft.mission._ground_condition()
+        if self.aircraft.Configuration == 'Hybrid':
+            PRatio = self.Hybrid(0.0, to_alt, to_vel, P_prop)
+        else:
+            PRatio = self.Traditional(to_alt, to_vel, P_prop)
+        return P_prop * PRatio[1]
+
+    def _gas_turbine_rating(self, WTO):
+        """Sea-level shaft rating [W] of the gas turbine (Traditional / Hybrid): the largest
+        full-power requirement referred to sea level by :meth:`PowerLapse`, over
+
+        - every mission point, ``max P_shaft / PowerLapse(h)`` (``mission.Max_PEng_lapsed``);
+        - the take-off / OEI shaft power ``TO_PP`` at the take-off altitude;
+        - with ``rate_engine_on_constraint_diagram``, the constraint diagram.
+
+        The available power ``rating * PowerLapse(h)`` then covers every one of them. The
+        candidates are stored in ``engine_sizing_cases``."""
         m = self.aircraft.mission
         if m._is_range_extender():
             # the serial range extender's turbine is rated at 'GT Rated Power' (Max_PEng_lapsed);
             # its take-off power is that rating lapsed, an outcome rather than a requirement
+            self.engine_sizing_cases = {'GT rated power': m.Max_PEng_lapsed}
             return m.Max_PEng_lapsed
         to_alt = self.aircraft.constraint.TakeOffConstraints['Altitude']
-        return max(m.Max_PEng_lapsed, m.TO_PP / self.PowerLapse(to_alt, 0))
+        cases = {'mission peak': m.Max_PEng_lapsed,
+                 'take-off / OEI': m.TO_PP / self.PowerLapse(to_alt, 0)}
+        rating = max(cases['mission peak'], cases['take-off / OEI'])
+        if self.rate_engine_on_constraint_diagram:
+            cases['constraint diagram'] = self._constraint_diagram_shaft_power(WTO)
+            rating = max(rating, cases['constraint diagram'])
+        self.engine_sizing_cases = cases
+        return rating
 
     def WeightPowertrain(self,WTO):
         """
@@ -1197,9 +1245,14 @@ class Powertrain:
         after ``mission.EvaluateMission``. The methodology per configuration:
 
         - **Traditional**
-          The engine rating is the larger of (1) the mission peak shaft power
-          ``Max_PEng`` referred to sea level by ``PowerLapse(Max_PEng_alt, 0)`` and
-          (2) the take-off / OEI shaft power ``TO_PP``. ``WThermal = rating / SPowerPT[0]``.
+          The engine rating is the larger of (1) the largest mission shaft power referred
+          to sea level point by point, ``max P_shaft / PowerLapse(h)``
+          (``Max_PEng_lapsed``), and (2) the take-off / OEI shaft power ``TO_PP`` referred
+          to sea level at the take-off altitude. With
+          ``EnergyInput['Rate Engine On Constraint Diagram']`` also (3) the constraint-diagram
+          power ``DesignPW * WTO``, carried by the engine alone
+          (:meth:`_constraint_diagram_shaft_power`). ``WThermal = rating / SPowerPT[0]``; the
+          candidates are stored in ``engine_sizing_cases``.
 
         - **Hybrid**
           Thermal: as Traditional. Electric drive ``WElectric = WMotor + WPMAD``:
@@ -1223,8 +1276,8 @@ class Powertrain:
         Parameters
         ----------
         WTO : float
-            Take-off weight of the aircraft [kg]. Used by the Turbofan constraint-diagram
-            thrust; unused by the power-rated configurations.
+            Take-off weight of the aircraft [kg]. Used by the constraint-diagram rating
+            (always for Turbofan; on request for Traditional / Hybrid).
 
         Returns
         -------
@@ -1251,13 +1304,9 @@ class Powertrain:
         
         if self.aircraft.Configuration == 'Traditional':
         
-                if self.gas_turbine_has_map_lapse():
-                    PeakPwr = self._map_lapse_engine_rating()
-                else:
-                    PeakPwr = np.max(
-                        [self.aircraft.mission.Max_PEng / self.PowerLapse(self.aircraft.mission.Max_PEng_alt,0), 
-                         self.aircraft.mission.TO_PP]
-                         ) #maximum among take-off shaft power and mission shaft-power (adjusted with power-lapse)
+                # maximum among take-off shaft power and mission shaft-power (adjusted with
+                # power-lapse), and the constraint diagram if 'Rate Engine On Constraint Diagram'
+                PeakPwr = self._gas_turbine_rating(WTO)
 
                 self.engineRating = PeakPwr #shaft power 
                 self.WThermal = PeakPwr /self.SPowerPT[0]
@@ -1266,13 +1315,7 @@ class Powertrain:
         elif self.aircraft.Configuration == 'Hybrid':
    
                 
-                if self.gas_turbine_has_map_lapse():
-                    PeakPwrEng = self._map_lapse_engine_rating()
-                else:
-                    PeakPwrEng = np.max(
-                        [self.aircraft.mission.Max_PEng / self.PowerLapse(self.aircraft.mission.Max_PEng_alt,0), 
-                         self.aircraft.mission.TO_PP]
-                         ) #maximum among take-off shaft power and mission shaft-power (adjusted with power-lapse)
+                PeakPwrEng = self._gas_turbine_rating(WTO)
                 PeakPwrBat = np.max([self.aircraft.mission.Max_PBat, self.aircraft.mission.TO_PBat])
 
                 self.engineRating = PeakPwrEng #shaft power

@@ -251,7 +251,10 @@ class Profile:
         if not hybrid:
             return (None, None)
         spr = stage.get('Supplied Power Ratio', {})
-        return (spr.get('phi_start', 0), spr.get('phi_end', 0))
+        # A constant 'phi' (Segment(phi=...)) sets both ends; an explicit phi_start /
+        # phi_end overrides it.
+        phi = spr.get('phi', 0)
+        return (spr.get('phi_start', phi), spr.get('phi_end', phi))
 
     # --- piecewise lookups --------------------------------------------------
 

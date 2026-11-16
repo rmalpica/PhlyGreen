@@ -37,8 +37,12 @@ where the coefficients come from the wing geometry and a small viscous term:
 \[
 k_1 = k_v + \frac{1}{\pi\,A\!R\,e}, \qquad
 k_2 = -2\,k_v\,C_{L,\min}, \qquad
-k_v = 0.01 .
+k_v = 0.01 \text{ (default, input } \texttt{kv}\text{)} .
 \]
+
+A polar published as \(C_D = C_{D_0}' + k\,(C_L - C_{L_0})^2\) is reproduced exactly with
+\(k_v + 1/(\pi A\!R\,e) = k\), \(k_v\,C_{L,\min} = k\,C_{L_0}\) and
+\(C_{D_0} = C_{D_0}' + k\,C_{L_0}^2\).
 
 The \(1/(\pi\,A\!R\,e)\) term is the **induced drag** (aspect ratio \(A\!R\), Oswald efficiency
 \(e\)); the \(k_v\) terms add a shallow, slightly asymmetric viscous bucket centred near
@@ -109,6 +113,7 @@ C_{D_0}, & M \le 0.8 \\[4pt]
 - `"Landing Cl"`  — maximum lift coefficient at landing (`landing_cl`), sets the landing W/S wall
 - `"Minimum Cl"`  — lift coefficient at the bottom of the drag bucket (`minimum_cl`)
 - `"Cd0"`         — zero‑lift drag coefficient (`cd0`)
+- `"Kv"`          — viscous lift‑dependent drag factor \(k_v\) of the analytic polars (`kv`, default 0.01)
 - `"AnalyticPolar"` — `{'type': 'Quadratic', 'input': {'AR': …, 'e_osw': …}}` or
   `{'type': 'compressible', 'input': {'AR': …, 'e_osw': …}}`, **or**
 - `"NumericalPolar"` — `{'type': 'ATR42' | 'DO228'}`

@@ -82,13 +82,17 @@ class Weight:
         # mission fuel applied each weight iteration (see the weight loops). Store the input
         # separately so the fallback is recomputed on the *converged* fuel, not frozen at the
         # first Brent probe.
-        self._contingency = self.aircraft.EnergyInput.get('Contingency Fuel', 0)
-        self.final_reserve = self._contingency
+        # None (absent) = 5 % of the mission fuel; 0 = no final reserve.
+        self._contingency = self.aircraft.EnergyInput.get('Contingency Fuel', None)
+        self.final_reserve = self._contingency if self._contingency is not None else 0
 
         if self.Class == 'II':
             self.AircraftComponents = FLOPS_model(self.aircraft)
 
         return None
+
+    # Widest take-off-weight bracket [kg] tried before the WTO loop gives up.
+    _WTO_SEARCH_RANGE = (1000, 300000)
 
     def _solve_wto(self, func, lower=1000, upper=300000, step=10000, xtol=None):
         """Robustly solve ``f(WTO) = 0`` for the take-off weight with Brent's method.
@@ -98,38 +102,53 @@ class Weight:
         (the endpoints do not bracket a sign change, or ``func`` errors mid-range — common in
         parametric sweeps near the edge of the feasible space), it scans ``[lower, upper]`` in
         ``step``-kg increments for the *first* sign-change bracket and runs Brent on that
-        narrow, valid interval. This makes the WTO loop converge smoothly across sweeps
-        without changing any result that already converged.
+        narrow, valid interval. If the caller's default bracket is narrower than
+        ``_WTO_SEARCH_RANGE`` (the Hybrid loop uses 10-60 t) and holds no root, the scan is
+        repeated over ``_WTO_SEARCH_RANGE``. This makes the WTO loop converge smoothly across
+        sweeps without changing any result that already converged.
 
-        ``lower``/``upper`` can be overridden per design via the ``MissionInput`` keys
-        ``'Brenth Lower Limit'`` / ``'Brenth Upper Limit'``.
+        ``lower``/``upper`` can be overridden per design via ``MissionConfig.wto_lower_limit``
+        / ``wto_upper_limit`` (``MissionInput`` keys ``'Brenth Lower Limit'`` /
+        ``'Brenth Upper Limit'``); a user-set bracket is never widened.
         """
         if xtol is None:
             xtol = self.tol
         mi = getattr(self.aircraft, 'MissionInput', None) or {}
+        user_bracket = 'Brenth Lower Limit' in mi or 'Brenth Upper Limit' in mi
         lower = mi.get('Brenth Lower Limit', lower)
         upper = mi.get('Brenth Upper Limit', upper)
 
         try:
             return brenth(func, lower, upper, xtol=xtol)
         except Exception as exc_full:
-            # Robust fallback: grid-scan for the first interval that brackets a root.
-            weights = np.arange(lower, upper + step, step)
-            prev_w = weights[0]
+            root = self._scan_for_root(func, lower, upper, step, xtol)
+            wide_lower, wide_upper = self._WTO_SEARCH_RANGE
+            if root is None and not user_bracket and (lower > wide_lower or upper < wide_upper):
+                root = self._scan_for_root(func, wide_lower, wide_upper, step, xtol)
+            if root is None:
+                # No valid bracket found anywhere — surface the original failure.
+                raise exc_full
+            return root
+
+    @staticmethod
+    def _scan_for_root(func, lower, upper, step, xtol):
+        """Scan ``[lower, upper]`` in ``step``-kg increments for the first interval that
+        brackets a sign change of ``func`` and solve it with Brent's method; None if none."""
+        weights = np.arange(lower, upper + step, step)
+        prev_w = weights[0]
+        try:
+            prev_f = func(prev_w)
+        except Exception:
+            prev_f = np.nan
+        for curr_w in weights[1:]:
             try:
-                prev_f = func(prev_w)
+                curr_f = func(curr_w)
             except Exception:
-                prev_f = np.nan
-            for curr_w in weights[1:]:
-                try:
-                    curr_f = func(curr_w)
-                except Exception:
-                    curr_f = np.nan
-                if np.isfinite(prev_f) and np.isfinite(curr_f) and prev_f * curr_f < 0:
-                    return brenth(func, prev_w, curr_w, xtol=xtol)
-                prev_w, prev_f = curr_w, curr_f
-            # No valid bracket found anywhere — surface the original failure.
-            raise exc_full
+                curr_f = np.nan
+            if np.isfinite(prev_f) and np.isfinite(curr_f) and prev_f * curr_f < 0:
+                return brenth(func, prev_w, curr_w, xtol=xtol)
+            prev_w, prev_f = curr_w, curr_f
+        return None
 
     def WeightEstimation(self):
         """
@@ -292,7 +311,7 @@ class Weight:
                 self.WStructure = self._structural_weight(WTO)
 
 
-                self.final_reserve = self._contingency if self._contingency else 0.05 * self.Wf
+                self.final_reserve = self._contingency if self._contingency is not None else 0.05 * self.Wf
 
                 return (self.Wf + self.final_reserve + self.powertrain_in_closure(self.WPT) + self.WStructure + self.WPayload + self.WCrew - WTO)
 
@@ -337,7 +356,7 @@ class Weight:
 
             # 3. Reserve hydrogen (fixed input mass, else 5% of the H2 load) and the tank
             # (empty) mass. The tank holds ALL the hydrogen on board: load + reserve.
-            self.final_reserve = self._contingency if self._contingency else 0.05 * self.Wf
+            self.final_reserve = self._contingency if self._contingency is not None else 0.05 * self.Wf
             self.WTank = self._hydrogen_tank_mass(self.WH2_Fuel + self.final_reserve,
                                                   LH2_Tank, grav_index)
 
@@ -556,7 +575,7 @@ class Weight:
                 self.WBat = max(WBat_energy, WBat_power)
 
             # Reserve hydrogen and the tank (empty) mass, sized for load + reserve.
-            self.final_reserve = self._contingency if self._contingency else 0.05 * self.Wf
+            self.final_reserve = self._contingency if self._contingency is not None else 0.05 * self.Wf
             self.WTank = self._hydrogen_tank_mass(self.WH2_Fuel + self.final_reserve,
                                                   LH2_Tank, grav_index)
 
@@ -638,7 +657,7 @@ class Weight:
                 hex_sp_bat = self.aircraft.EnergyInput.get('HEX Specific Power Battery', 1500.0)
                 self.WHeat_Exchanger = Q_bat / hex_sp_bat if (Q_bat and Q_bat > 0) else 0.0
 
-                self.final_reserve = self._contingency if self._contingency else 0.05 * self.Wf
+                self.final_reserve = self._contingency if self._contingency is not None else 0.05 * self.Wf
 
                 return (self.Wf + self.final_reserve + self.WBat + self.powertrain_in_closure(self.WPT) + self.WStructure
                         + self.WHeat_Exchanger + self.WPayload + self.WCrew - WTO)

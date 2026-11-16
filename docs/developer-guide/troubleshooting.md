@@ -64,8 +64,9 @@ most designs close. If it still raises (the original Brent error is re‑surface
   the powertrain can't fly. Relax the requirement (range, battery share φ, specific energy) and
   re‑run. In a sweep, wrap the call so an infeasible point is *flagged* rather than crashing the
   loop (see `tutorials/_learning_utils.safe_design`).
-- **The bracket is wrong** — override it with the `MissionInput` keys `Brenth Lower Limit` /
-  `Brenth Upper Limit` to span the expected \(W_{TO}\).
+- **The bracket is wrong** — override it with `MissionConfig.wto_lower_limit` /
+  `wto_upper_limit` (`MissionInput` keys `Brenth Lower Limit` / `Brenth Upper Limit`) to span
+  the expected \(W_{TO}\).
 - **A sub‑model errors mid‑range** — run a single design (not a sweep) and read the traceback; the
   failing subsystem is named in it.
 

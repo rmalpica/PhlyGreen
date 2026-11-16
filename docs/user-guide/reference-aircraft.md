@@ -39,7 +39,7 @@ Values used (as printed):
 | Max take-off weight (basic) | 18,600 kg | comparison |
 | Operational empty weight (Tech. Spec.) | 11,550 kg (typical in-service 11,700 kg) | comparison |
 | Wing area | 54.5 m² | comparison; real wing loading 18,600/54.5 = 341 kg/m² (design point B) |
-| Engines | 2 × PW127M: take-off 2,160 SHP; one-engine take-off and max continuous 2,400 SHP | comparison (3.22 / 3.58 MW for two engines) |
+| Engines | 2 × PW127M: take-off 2,160 SHP; one-engine take-off and max continuous 2,400 SHP | comparison (3.22 / 3.58 MW for two engines; see the note on ratings below) |
 | Take-off distance (basic, MTOW, ISA, SL) | 1,107 m | **input**: take-off field constraint |
 | Optimum climb speed | 160 KCAS | **input**: AEO-climb constraint speed |
 | Rate of climb (ISA, SL, MTOW) | 1,851 ft/min | **input**: first climb segment |
@@ -67,15 +67,39 @@ Values used (as printed):
 
 | Quantity | Factsheet | A: default W/S (260 kg/m²) | B: real W/S (341 kg/m²) |
 |---|---|---|---|
-| MTOW | 18,600 kg | 17,843 kg (−4.1 %) | 18,281 kg (−1.7 %) |
-| OEW | 11,550 kg | 11,214 kg (−2.9 %) | 11,568 kg (+0.2 %) |
+| MTOW | 18,600 kg | 18,244 kg (−1.9 %) | 18,394 kg (−1.1 %) |
+| OEW | 11,550 kg | 11,571 kg (+0.2 %) | 11,669 kg (+1.0 %) |
 | Wing area | 54.5 m² | 68.6 m² (+25.9 %) | 53.6 m² (−1.7 %) |
-| Installed power vs 2 × 2,160 SHP | 3.22 MW | 3.11 MW (−3.5 %) | 3.60 MW (+11.7 %) |
-| Installed power vs 2 × 2,400 SHP | 3.58 MW | 3.11 MW (−13.2 %) | 3.60 MW (+0.5 %) |
+| Installed power vs 2 × 2,160 SHP | 3.22 MW | 3.68 MW (+14.4 %) | 3.76 MW (+16.7 %) |
+| Installed power vs 2 × 2,400 SHP | 3.58 MW | 3.68 MW (+2.9 %) | 3.76 MW (+5.0 %) |
 
-At the real wing loading (B), MTOW, OEW and wing area are within 2 % of the factsheet. The
-sized power matches the 2,400-SHP one-engine / max-continuous rating within 0.5 %. The model
-sizes one engine rating per aircraft, so it is compared with both published ratings.
+At both design points MTOW and OEW are within 2 % of the factsheet, and at the real wing
+loading (B) so is the wing area. The model sizes one engine rating per aircraft, the largest
+sea-level power any requirement asks for, so the like-for-like reference is the highest
+published rating, 2 × 2,400 SHP = 3.58 MW: the model is 3–5 % above it. The 2,160-SHP figure
+is the normal (all-engines) take-off setting, kept below the 2,400-SHP rating so that the
+automatic uptrim after an engine failure has room.
+
+!!! note "Engine ratings, and why the agreement is partly fortuitous"
+    The engine type certificate (EASA TCDS IM.E.041 Issue 07, §5) rates the PW127M at
+    2,051 kW maximum take-off, 1,846 kW normal take-off (both 5 min, flat rated to 39 °C) and
+    1,864 kW maximum continuous (to 48 °C), sea-level static. The ATR 42-600 figures are lower:
+    2,160 SHP = 1,611 kW and 2,400 SHP = 1,790 kW are exactly the PW127E ratings of the same
+    certificate (normal take-off 1,611 kW; maximum take-off and maximum continuous 1,790 kW).
+    So the ATR 42 apparently uses the PW127M at PW127E-level ratings. That is an inference from
+    the exact match; the aircraft TCDS (EASA.A.084) refers the limits to the Flight Manual,
+    which is not public.
+
+    The binding cases differ. In the model the engine is sized by the climb near 8,000 m
+    (the (ρ/ρ₀)^0.75 lapse leaves 53 % of the rating there), and the one-engine-inoperative
+    case asks for 1.34 MW per engine. The real 1,790 kW rating is most likely set by the
+    one-engine take-off with uptrim, and the real engine is flat rated, so it keeps more than
+    53 % of its power at altitude. The model's lapse overstates the climb requirement and its
+    OEI case understates the take-off one; the two largely cancel in the installed power.
+
+Before the per-point engine rating (the engine was rated at the single point of largest shaft
+power, the start of Climb2 at 1,200 m), the default design point gave 3.11 MW, and the climb
+above it needed up to 16 % more than the installed engine could deliver at altitude.
 
 ![ATR 42-600 vs factsheet](../images/reference/atr42_vs_factsheet.png){ width="760px" }
 

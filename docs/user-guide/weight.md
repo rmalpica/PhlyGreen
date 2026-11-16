@@ -93,7 +93,7 @@ alternate and holding fuel are already inside \( W_f \). It also includes the fu
 **ground segments** (taxi-out, take-off, taxi-in), see [Mission](mission.md).
 
 On top of that, a **contingency / final reserve** is carried (added to the take-off weight but
-not burned): the fixed `Contingency Fuel` input if given, otherwise a fraction of the mission
+not burned): the fixed `Contingency Fuel` input if given (0 means no reserve), otherwise a fraction of the mission
 fuel, recomputed every weight iteration so it reflects the converged \( W_f \):
 
 \[
