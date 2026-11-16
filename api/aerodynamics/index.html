@@ -35,10 +35,7 @@
     <span class=c1># loop. 0 otherwise.</span>
     <span class=bp>self</span><span class=o>.</span><span class=n>extra_Cd</span> <span class=o>=</span> <span class=mf>0.0</span>
 </code></pre></div></td></tr></table></div> </details> <div class="doc doc-children"> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.Cd class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">Cd</span> <a href=#PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.Cd class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>Cd</span><span class=p>(</span><span class=n>Cl</span><span class=p>,</span> <span class=n>Mach</span><span class=p>)</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Drag coefficient of the selected polar, plus <code>extra_Cd</code> (TMS ram-air drag).</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>122</span>
-<span class=normal>123</span>
-<span class=normal>124</span>
-<span class=normal>125</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Drag coefficient of the selected polar, plus <code>extra_Cd</code> (TMS ram-air drag).</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>125</span>
 <span class=normal>126</span>
 <span class=normal>127</span>
 <span class=normal>128</span>
@@ -49,7 +46,10 @@
 <span class=normal>133</span>
 <span class=normal>134</span>
 <span class=normal>135</span>
-<span class=normal>136</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Cd</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span><span class=n>Cl</span><span class=p>,</span><span class=n>Mach</span><span class=p>):</span>
+<span class=normal>136</span>
+<span class=normal>137</span>
+<span class=normal>138</span>
+<span class=normal>139</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Cd</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span><span class=n>Cl</span><span class=p>,</span><span class=n>Mach</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Drag coefficient of the selected polar, plus ``extra_Cd`` (TMS ram-air drag)."""</span>
     <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>polar</span> <span class=o>==</span> <span class=s1>'quadratic'</span><span class=p>:</span>
         <span class=n>Cd</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>Cd0</span><span class=p>(</span><span class=n>Mach</span><span class=p>)</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>k1</span><span class=p>()</span> <span class=o>*</span> <span class=n>Cl</span><span class=o>**</span><span class=mi>2</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>k2</span><span class=p>()</span> <span class=o>*</span> <span class=n>Cl</span>
@@ -66,16 +66,16 @@
     <span class=k>return</span> <span class=n>Cd</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.Cd_wave class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">Cd_wave</span> <a href=#PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.Cd_wave class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>Cd_wave</span><span class=p>(</span><span class=n>Cl</span><span class=p>,</span> <span class=n>Mach</span><span class=p>)</span>
 </code></pre></div> <div class="doc doc-contents "> <p>Transonic wave drag (Lock's fourth-power law), zero below the critical Mach.</p> <pre><code>Cd_wave = 20 (M - M_crit)^4   for M &gt; M_crit
-</code></pre> <p>The fourth power is what makes the drag rise steep past M_crit; the linear ramp in the legacy <code>Cd0</code> bump is far too shallow to size a transonic aircraft against.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>161</span>
-<span class=normal>162</span>
-<span class=normal>163</span>
-<span class=normal>164</span>
+</code></pre> <p>The fourth power is what makes the drag rise steep past M_crit; the linear ramp in the legacy <code>Cd0</code> bump is far too shallow to size a transonic aircraft against.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>164</span>
 <span class=normal>165</span>
 <span class=normal>166</span>
 <span class=normal>167</span>
 <span class=normal>168</span>
 <span class=normal>169</span>
-<span class=normal>170</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Cd_wave</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>,</span> <span class=n>Mach</span><span class=p>):</span>
+<span class=normal>170</span>
+<span class=normal>171</span>
+<span class=normal>172</span>
+<span class=normal>173</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Cd_wave</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>,</span> <span class=n>Mach</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Transonic wave drag (Lock's fourth-power law), zero below the critical Mach.</span>
 
 <span class=sd>        Cd_wave = 20 (M - M_crit)^4   for M &gt; M_crit</span>
@@ -86,16 +86,16 @@
     <span class=n>dM</span> <span class=o>=</span> <span class=n>np</span><span class=o>.</span><span class=n>asarray</span><span class=p>(</span><span class=n>Mach</span><span class=p>,</span> <span class=n>dtype</span><span class=o>=</span><span class=nb>float</span><span class=p>)</span> <span class=o>-</span> <span class=bp>self</span><span class=o>.</span><span class=n>MachCrit</span><span class=p>(</span><span class=n>Cl</span><span class=p>)</span>
     <span class=k>return</span> <span class=mf>20.0</span> <span class=o>*</span> <span class=n>np</span><span class=o>.</span><span class=n>where</span><span class=p>(</span><span class=n>dM</span> <span class=o>&gt;</span> <span class=mf>0.0</span><span class=p>,</span> <span class=n>dM</span><span class=p>,</span> <span class=mf>0.0</span><span class=p>)</span><span class=o>**</span><span class=mi>4</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.MachCrit class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">MachCrit</span> <a href=#PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.MachCrit class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>MachCrit</span><span class=p>(</span><span class=n>Cl</span><span class=p>)</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Critical Mach number, where the wave-drag rise starts.</p> <p>M_dd is <em>defined</em> as the Mach number at which dCd/dM = 0.1. With Lock's law <code>Cd_wave = 20 (M - M_crit)^4</code> that derivative is <code>80 (M - M_crit)^3</code>, so drag divergence sits a fixed <code>(0.1/80)^(1/3)</code> ~ 0.108 above M_crit. Referencing the drag rise to M_crit rather than to M_dd is what makes it non-zero at a normal cruise Mach, which is the whole point of carrying the term.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>150</span>
-<span class=normal>151</span>
-<span class=normal>152</span>
-<span class=normal>153</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Critical Mach number, where the wave-drag rise starts.</p> <p>M_dd is <em>defined</em> as the Mach number at which dCd/dM = 0.1. With Lock's law <code>Cd_wave = 20 (M - M_crit)^4</code> that derivative is <code>80 (M - M_crit)^3</code>, so drag divergence sits a fixed <code>(0.1/80)^(1/3)</code> ~ 0.108 above M_crit. Referencing the drag rise to M_crit rather than to M_dd is what makes it non-zero at a normal cruise Mach, which is the whole point of carrying the term.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>153</span>
 <span class=normal>154</span>
 <span class=normal>155</span>
 <span class=normal>156</span>
 <span class=normal>157</span>
 <span class=normal>158</span>
-<span class=normal>159</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>MachCrit</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>):</span>
+<span class=normal>159</span>
+<span class=normal>160</span>
+<span class=normal>161</span>
+<span class=normal>162</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>MachCrit</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Critical Mach number, where the wave-drag rise starts.</span>
 
 <span class=sd>    M_dd is *defined* as the Mach number at which dCd/dM = 0.1. With Lock's law</span>
@@ -107,17 +107,17 @@
     <span class=k>return</span> <span class=bp>self</span><span class=o>.</span><span class=n>MachDD</span><span class=p>(</span><span class=n>Cl</span><span class=p>)</span> <span class=o>-</span> <span class=p>(</span><span class=mf>0.1</span><span class=o>/</span><span class=mf>80.0</span><span class=p>)</span><span class=o>**</span><span class=p>(</span><span class=mf>1.0</span><span class=o>/</span><span class=mf>3.0</span><span class=p>)</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.MachDD class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">MachDD</span> <a href=#PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.MachDD class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>MachDD</span><span class=p>(</span><span class=n>Cl</span><span class=p>)</span>
 </code></pre></div> <div class="doc doc-contents "> <p>Drag-divergence Mach number from the Korn equation.</p> <pre><code>M_dd = kappa/cos(L) - (t/c)/cos(L)^2 - Cl/(10 cos(L)^3)
-</code></pre> <p><code>kappa</code> is the airfoil technology factor (0.87 conventional, 0.95 supercritical) and <code>L</code> the quarter-chord sweep. Sweeping the wing, thinning it, or unloading it all push drag divergence to a higher Mach number.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>138</span>
-<span class=normal>139</span>
-<span class=normal>140</span>
-<span class=normal>141</span>
+</code></pre> <p><code>kappa</code> is the airfoil technology factor (0.87 conventional, 0.95 supercritical) and <code>L</code> the quarter-chord sweep. Sweeping the wing, thinning it, or unloading it all push drag divergence to a higher Mach number.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>141</span>
 <span class=normal>142</span>
 <span class=normal>143</span>
 <span class=normal>144</span>
 <span class=normal>145</span>
 <span class=normal>146</span>
 <span class=normal>147</span>
-<span class=normal>148</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>MachDD</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>):</span>
+<span class=normal>148</span>
+<span class=normal>149</span>
+<span class=normal>150</span>
+<span class=normal>151</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>MachDD</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>Cl</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Drag-divergence Mach number from the Korn equation.</span>
 
 <span class=sd>        M_dd = kappa/cos(L) - (t/c)/cos(L)^2 - Cl/(10 cos(L)^3)</span>
@@ -129,16 +129,16 @@
     <span class=n>cosL</span> <span class=o>=</span> <span class=n>np</span><span class=o>.</span><span class=n>cos</span><span class=p>(</span><span class=n>np</span><span class=o>.</span><span class=n>radians</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>sweep</span><span class=p>))</span>
     <span class=k>return</span> <span class=bp>self</span><span class=o>.</span><span class=n>kappa</span><span class=o>/</span><span class=n>cosL</span> <span class=o>-</span> <span class=bp>self</span><span class=o>.</span><span class=n>tc</span><span class=o>/</span><span class=n>cosL</span><span class=o>**</span><span class=mi>2</span> <span class=o>-</span> <span class=n>np</span><span class=o>.</span><span class=n>asarray</span><span class=p>(</span><span class=n>Cl</span><span class=p>)</span><span class=o>/</span><span class=p>(</span><span class=mf>10.0</span><span class=o>*</span><span class=n>cosL</span><span class=o>**</span><span class=mi>3</span><span class=p>)</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.set_compressible_polar class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">set_compressible_polar</span> <a href=#PhlyGreen.Systems.Aerodynamics.Aerodynamics.Aerodynamics.set_compressible_polar class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>set_compressible_polar</span><span class=p>(</span><span class=n>AR</span><span class=p>,</span> <span class=n>e_osw</span><span class=p>)</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Quadratic polar plus a Korn/Lock transonic wave-drag rise.</p> <p>Use this polar whenever the cruise Mach number approaches drag divergence (turbofan transports). The plain 'quadratic' polar has no wave drag at all, so it understates cruise drag exactly where such a design lives.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>111</span>
-<span class=normal>112</span>
-<span class=normal>113</span>
-<span class=normal>114</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Quadratic polar plus a Korn/Lock transonic wave-drag rise.</p> <p>Use this polar whenever the cruise Mach number approaches drag divergence (turbofan transports). The plain 'quadratic' polar has no wave drag at all, so it understates cruise drag exactly where such a design lives.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Systems/Aerodynamics/Aerodynamics.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>114</span>
 <span class=normal>115</span>
 <span class=normal>116</span>
 <span class=normal>117</span>
 <span class=normal>118</span>
 <span class=normal>119</span>
-<span class=normal>120</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>set_compressible_polar</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span><span class=n>AR</span><span class=p>,</span><span class=n>e_osw</span><span class=p>):</span>
+<span class=normal>120</span>
+<span class=normal>121</span>
+<span class=normal>122</span>
+<span class=normal>123</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>set_compressible_polar</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span><span class=n>AR</span><span class=p>,</span><span class=n>e_osw</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Quadratic polar plus a Korn/Lock transonic wave-drag rise.</span>
 
 <span class=sd>    Use this polar whenever the cruise Mach number approaches drag divergence (turbofan</span>

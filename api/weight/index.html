@@ -22,26 +22,7 @@
 </code></pre></div></td></tr></table></div> </details> <div class="doc doc-children"> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.FuelCellBattery class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">FuelCellBattery</span> <a href=#PhlyGreen.Weight.Weight.Weight.FuelCellBattery class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>FuelCellBattery</span><span class=p>()</span>
 </code></pre></div> <div class="doc doc-contents "> <p>Solve the take-off-weight equation for a fuel-cell + battery hybrid aircraft.</p> <pre><code>f(WTO) = W_structure + W_fuelcell + W_battery + W_H2 + W_tank + W_HX
          + W_payload + W_crew + W_reserve - WTO
-</code></pre> <p>The fuel cell is sized by <code>FuelCell.ComputeAndStoreWeights</code>; the mission returns the hydrogen and battery energies. The battery is sized (Class I) by the larger of its energy and power requirements, using specific energy/power from EnergyInput.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>510</span>
-<span class=normal>511</span>
-<span class=normal>512</span>
-<span class=normal>513</span>
-<span class=normal>514</span>
-<span class=normal>515</span>
-<span class=normal>516</span>
-<span class=normal>517</span>
-<span class=normal>518</span>
-<span class=normal>519</span>
-<span class=normal>520</span>
-<span class=normal>521</span>
-<span class=normal>522</span>
-<span class=normal>523</span>
-<span class=normal>524</span>
-<span class=normal>525</span>
-<span class=normal>526</span>
-<span class=normal>527</span>
-<span class=normal>528</span>
-<span class=normal>529</span>
+</code></pre> <p>The fuel cell is sized by <code>FuelCell.ComputeAndStoreWeights</code>; the mission returns the hydrogen and battery energies. The battery is sized (Class I) by the larger of its energy and power requirements, using specific energy/power from EnergyInput.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>529</span>
 <span class=normal>530</span>
 <span class=normal>531</span>
 <span class=normal>532</span>
@@ -99,7 +80,26 @@
 <span class=normal>584</span>
 <span class=normal>585</span>
 <span class=normal>586</span>
-<span class=normal>587</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>FuelCellBattery</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>587</span>
+<span class=normal>588</span>
+<span class=normal>589</span>
+<span class=normal>590</span>
+<span class=normal>591</span>
+<span class=normal>592</span>
+<span class=normal>593</span>
+<span class=normal>594</span>
+<span class=normal>595</span>
+<span class=normal>596</span>
+<span class=normal>597</span>
+<span class=normal>598</span>
+<span class=normal>599</span>
+<span class=normal>600</span>
+<span class=normal>601</span>
+<span class=normal>602</span>
+<span class=normal>603</span>
+<span class=normal>604</span>
+<span class=normal>605</span>
+<span class=normal>606</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>FuelCellBattery</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Solve the take-off-weight equation for a fuel-cell + battery hybrid aircraft.</span>
 
 <span class=sd>        f(WTO) = W_structure + W_fuelcell + W_battery + W_H2 + W_tank + W_HX</span>
@@ -148,7 +148,7 @@
             <span class=bp>self</span><span class=o>.</span><span class=n>WBat</span> <span class=o>=</span> <span class=nb>max</span><span class=p>(</span><span class=n>WBat_energy</span><span class=p>,</span> <span class=n>WBat_power</span><span class=p>)</span>
 
         <span class=c1># Reserve hydrogen and the tank (empty) mass, sized for load + reserve.</span>
-        <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
+        <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=ow>is</span> <span class=ow>not</span> <span class=kc>None</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
         <span class=bp>self</span><span class=o>.</span><span class=n>WTank</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_hydrogen_tank_mass</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>WH2_Fuel</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span><span class=p>,</span>
                                               <span class=n>LH2_Tank</span><span class=p>,</span> <span class=n>grav_index</span><span class=p>)</span>
 
@@ -178,26 +178,7 @@
     <span class=bp>self</span><span class=o>.</span><span class=n>_warn_tms_shortfall</span><span class=p>()</span>
     <span class=k>return</span> <span class=bp>self</span><span class=o>.</span><span class=n>WTO</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.Hybrid class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">Hybrid</span> <a href=#PhlyGreen.Weight.Weight.Weight.Hybrid class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>Hybrid</span><span class=p>()</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Solve the weight equation for a hybrid-electric aircraft.</p> <p>Same logic as Traditional(), but includes battery sizing.</p> <p>Battery mass is computed differently depending on battery class:</p> <ul> <li>Class I : analytical battery mass formula</li> <li>Class II : battery pack weight determined by P-number sizing loop inside the mission model</li> </ul> <h5 id=PhlyGreen.Weight.Weight.Weight.Hybrid--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.Hybrid--returns title="Permanent link">&para;</a></h5> <p>float Converged take-off weight WTO</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>590</span>
-<span class=normal>591</span>
-<span class=normal>592</span>
-<span class=normal>593</span>
-<span class=normal>594</span>
-<span class=normal>595</span>
-<span class=normal>596</span>
-<span class=normal>597</span>
-<span class=normal>598</span>
-<span class=normal>599</span>
-<span class=normal>600</span>
-<span class=normal>601</span>
-<span class=normal>602</span>
-<span class=normal>603</span>
-<span class=normal>604</span>
-<span class=normal>605</span>
-<span class=normal>606</span>
-<span class=normal>607</span>
-<span class=normal>608</span>
-<span class=normal>609</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Solve the weight equation for a hybrid-electric aircraft.</p> <p>Same logic as Traditional(), but includes battery sizing.</p> <p>Battery mass is computed differently depending on battery class:</p> <ul> <li>Class I : analytical battery mass formula</li> <li>Class II : battery pack weight determined by P-number sizing loop inside the mission model</li> </ul> <h5 id=PhlyGreen.Weight.Weight.Weight.Hybrid--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.Hybrid--returns title="Permanent link">&para;</a></h5> <p>float Converged take-off weight WTO</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>609</span>
 <span class=normal>610</span>
 <span class=normal>611</span>
 <span class=normal>612</span>
@@ -235,7 +216,26 @@
 <span class=normal>644</span>
 <span class=normal>645</span>
 <span class=normal>646</span>
-<span class=normal>647</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Hybrid</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>647</span>
+<span class=normal>648</span>
+<span class=normal>649</span>
+<span class=normal>650</span>
+<span class=normal>651</span>
+<span class=normal>652</span>
+<span class=normal>653</span>
+<span class=normal>654</span>
+<span class=normal>655</span>
+<span class=normal>656</span>
+<span class=normal>657</span>
+<span class=normal>658</span>
+<span class=normal>659</span>
+<span class=normal>660</span>
+<span class=normal>661</span>
+<span class=normal>662</span>
+<span class=normal>663</span>
+<span class=normal>664</span>
+<span class=normal>665</span>
+<span class=normal>666</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Hybrid</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""</span>
 <span class=sd>    Solve the weight equation for a hybrid-electric aircraft.</span>
 
@@ -286,7 +286,7 @@
             <span class=n>hex_sp_bat</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>aircraft</span><span class=o>.</span><span class=n>EnergyInput</span><span class=o>.</span><span class=n>get</span><span class=p>(</span><span class=s1>'HEX Specific Power Battery'</span><span class=p>,</span> <span class=mf>1500.0</span><span class=p>)</span>
             <span class=bp>self</span><span class=o>.</span><span class=n>WHeat_Exchanger</span> <span class=o>=</span> <span class=n>Q_bat</span> <span class=o>/</span> <span class=n>hex_sp_bat</span> <span class=k>if</span> <span class=p>(</span><span class=n>Q_bat</span> <span class=ow>and</span> <span class=n>Q_bat</span> <span class=o>&gt;</span> <span class=mi>0</span><span class=p>)</span> <span class=k>else</span> <span class=mf>0.0</span>
 
-            <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
+            <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=ow>is</span> <span class=ow>not</span> <span class=kc>None</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
 
             <span class=k>return</span> <span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>Wf</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WBat</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>powertrain_in_closure</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>WPT</span><span class=p>)</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WStructure</span>
                     <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WHeat_Exchanger</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WPayload</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WCrew</span> <span class=o>-</span> <span class=n>WTO</span><span class=p>)</span>
@@ -296,26 +296,7 @@
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.Hydrogen class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">Hydrogen</span> <a href=#PhlyGreen.Weight.Weight.Weight.Hydrogen class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>Hydrogen</span><span class=p>()</span>
 </code></pre></div> <div class="doc doc-contents "> <p>Solve the take-off-weight equation for a hydrogen fuel-cell aircraft.</p> <pre><code>f(WTO) = W_structure + W_fuelcell + W_H2 + W_tank + W_HX
          + W_payload + W_crew + W_reserve - WTO
-</code></pre> <p>The fuel-cell system mass is sized by <code>FuelCell.ComputeAndStoreWeights</code> (which also sets <code>aircraft.weight.WPT</code>); the mission returns the hydrogen chemical energy (flown profile + ground segments), converted to H2 mass with <code>self.ef</code> and increased by <code>EnergyInput['H2 Fuel Margin']</code> (default 0.05: unusable/residual hydrogen, feed system). The final reserve (<code>Contingency Fuel</code>, else 5 % of that load) is weighed AND stored: the tank holds load + reserve. Hydrogen storage mass uses the cryogenic <code>LH2_Tank</code> if available, otherwise a simple gravimetric-index model.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>303</span>
-<span class=normal>304</span>
-<span class=normal>305</span>
-<span class=normal>306</span>
-<span class=normal>307</span>
-<span class=normal>308</span>
-<span class=normal>309</span>
-<span class=normal>310</span>
-<span class=normal>311</span>
-<span class=normal>312</span>
-<span class=normal>313</span>
-<span class=normal>314</span>
-<span class=normal>315</span>
-<span class=normal>316</span>
-<span class=normal>317</span>
-<span class=normal>318</span>
-<span class=normal>319</span>
-<span class=normal>320</span>
-<span class=normal>321</span>
-<span class=normal>322</span>
+</code></pre> <p>The fuel-cell system mass is sized by <code>FuelCell.ComputeAndStoreWeights</code> (which also sets <code>aircraft.weight.WPT</code>); the mission returns the hydrogen chemical energy (flown profile + ground segments), converted to H2 mass with <code>self.ef</code> and increased by <code>EnergyInput['H2 Fuel Margin']</code> (default 0.05: unusable/residual hydrogen, feed system). The final reserve (<code>Contingency Fuel</code>, else 5 % of that load) is weighed AND stored: the tank holds load + reserve. Hydrogen storage mass uses the cryogenic <code>LH2_Tank</code> if available, otherwise a simple gravimetric-index model.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>322</span>
 <span class=normal>323</span>
 <span class=normal>324</span>
 <span class=normal>325</span>
@@ -356,7 +337,26 @@
 <span class=normal>360</span>
 <span class=normal>361</span>
 <span class=normal>362</span>
-<span class=normal>363</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Hydrogen</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>363</span>
+<span class=normal>364</span>
+<span class=normal>365</span>
+<span class=normal>366</span>
+<span class=normal>367</span>
+<span class=normal>368</span>
+<span class=normal>369</span>
+<span class=normal>370</span>
+<span class=normal>371</span>
+<span class=normal>372</span>
+<span class=normal>373</span>
+<span class=normal>374</span>
+<span class=normal>375</span>
+<span class=normal>376</span>
+<span class=normal>377</span>
+<span class=normal>378</span>
+<span class=normal>379</span>
+<span class=normal>380</span>
+<span class=normal>381</span>
+<span class=normal>382</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Hydrogen</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Solve the take-off-weight equation for a hydrogen fuel-cell aircraft.</span>
 
 <span class=sd>        f(WTO) = W_structure + W_fuelcell + W_H2 + W_tank + W_HX</span>
@@ -393,7 +393,7 @@
 
         <span class=c1># 3. Reserve hydrogen (fixed input mass, else 5% of the H2 load) and the tank</span>
         <span class=c1># (empty) mass. The tank holds ALL the hydrogen on board: load + reserve.</span>
-        <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
+        <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=ow>is</span> <span class=ow>not</span> <span class=kc>None</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
         <span class=bp>self</span><span class=o>.</span><span class=n>WTank</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_hydrogen_tank_mass</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>WH2_Fuel</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span><span class=p>,</span>
                                               <span class=n>LH2_Tank</span><span class=p>,</span> <span class=n>grav_index</span><span class=p>)</span>
 
@@ -443,7 +443,8 @@
 <span class=normal>88</span>
 <span class=normal>89</span>
 <span class=normal>90</span>
-<span class=normal>91</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>SetInput</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>91</span>
+<span class=normal>92</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>SetInput</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""</span>
 <span class=sd>    Load required user inputs from the aircraft data structure.</span>
 
@@ -462,8 +463,9 @@
     <span class=c1># mission fuel applied each weight iteration (see the weight loops). Store the input</span>
     <span class=c1># separately so the fallback is recomputed on the *converged* fuel, not frozen at the</span>
     <span class=c1># first Brent probe.</span>
-    <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>aircraft</span><span class=o>.</span><span class=n>EnergyInput</span><span class=o>.</span><span class=n>get</span><span class=p>(</span><span class=s1>'Contingency Fuel'</span><span class=p>,</span> <span class=mi>0</span><span class=p>)</span>
-    <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span>
+    <span class=c1># None (absent) = 5 % of the mission fuel; 0 = no final reserve.</span>
+    <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>aircraft</span><span class=o>.</span><span class=n>EnergyInput</span><span class=o>.</span><span class=n>get</span><span class=p>(</span><span class=s1>'Contingency Fuel'</span><span class=p>,</span> <span class=kc>None</span><span class=p>)</span>
+    <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=ow>is</span> <span class=ow>not</span> <span class=kc>None</span> <span class=k>else</span> <span class=mi>0</span>
 
     <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>Class</span> <span class=o>==</span> <span class=s1>'II'</span><span class=p>:</span>
         <span class=bp>self</span><span class=o>.</span><span class=n>AircraftComponents</span> <span class=o>=</span> <span class=n>FLOPS_model</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>aircraft</span><span class=p>)</span>
@@ -472,26 +474,7 @@
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.Traditional class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">Traditional</span> <a href=#PhlyGreen.Weight.Weight.Weight.Traditional class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>Traditional</span><span class=p>()</span>
 </code></pre></div> <div class="doc doc-contents "> <p>Solve the weight equation for a traditional (non-hybrid) propulsion system.</p> <p>The objective function is:</p> <pre><code>f(WTO) = W_fuel + W_final_reserve + W_powertrain + W_structure
          + W_payload + W_crew - WTO
-</code></pre> <p>The root of f(WTO) is the correct takeoff weight.</p> <h5 id=PhlyGreen.Weight.Weight.Weight.Traditional--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.Traditional--returns title="Permanent link">&para;</a></h5> <p>float Converged take-off weight WTO.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>253</span>
-<span class=normal>254</span>
-<span class=normal>255</span>
-<span class=normal>256</span>
-<span class=normal>257</span>
-<span class=normal>258</span>
-<span class=normal>259</span>
-<span class=normal>260</span>
-<span class=normal>261</span>
-<span class=normal>262</span>
-<span class=normal>263</span>
-<span class=normal>264</span>
-<span class=normal>265</span>
-<span class=normal>266</span>
-<span class=normal>267</span>
-<span class=normal>268</span>
-<span class=normal>269</span>
-<span class=normal>270</span>
-<span class=normal>271</span>
-<span class=normal>272</span>
+</code></pre> <p>The root of f(WTO) is the correct takeoff weight.</p> <h5 id=PhlyGreen.Weight.Weight.Weight.Traditional--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.Traditional--returns title="Permanent link">&para;</a></h5> <p>float Converged take-off weight WTO.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>272</span>
 <span class=normal>273</span>
 <span class=normal>274</span>
 <span class=normal>275</span>
@@ -519,7 +502,26 @@
 <span class=normal>297</span>
 <span class=normal>298</span>
 <span class=normal>299</span>
-<span class=normal>300</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Traditional</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>300</span>
+<span class=normal>301</span>
+<span class=normal>302</span>
+<span class=normal>303</span>
+<span class=normal>304</span>
+<span class=normal>305</span>
+<span class=normal>306</span>
+<span class=normal>307</span>
+<span class=normal>308</span>
+<span class=normal>309</span>
+<span class=normal>310</span>
+<span class=normal>311</span>
+<span class=normal>312</span>
+<span class=normal>313</span>
+<span class=normal>314</span>
+<span class=normal>315</span>
+<span class=normal>316</span>
+<span class=normal>317</span>
+<span class=normal>318</span>
+<span class=normal>319</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>Traditional</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""</span>
 <span class=sd>    Solve the weight equation for a traditional (non-hybrid) </span>
 <span class=sd>    propulsion system.</span>
@@ -561,33 +563,14 @@
             <span class=bp>self</span><span class=o>.</span><span class=n>WStructure</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_structural_weight</span><span class=p>(</span><span class=n>WTO</span><span class=p>)</span>
 
 
-            <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
+            <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=k>if</span> <span class=bp>self</span><span class=o>.</span><span class=n>_contingency</span> <span class=ow>is</span> <span class=ow>not</span> <span class=kc>None</span> <span class=k>else</span> <span class=mf>0.05</span> <span class=o>*</span> <span class=bp>self</span><span class=o>.</span><span class=n>Wf</span>
 
             <span class=k>return</span> <span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>Wf</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>final_reserve</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>powertrain_in_closure</span><span class=p>(</span><span class=bp>self</span><span class=o>.</span><span class=n>WPT</span><span class=p>)</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WStructure</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WPayload</span> <span class=o>+</span> <span class=bp>self</span><span class=o>.</span><span class=n>WCrew</span> <span class=o>-</span> <span class=n>WTO</span><span class=p>)</span>
 
     <span class=bp>self</span><span class=o>.</span><span class=n>WTO</span> <span class=o>=</span> <span class=bp>self</span><span class=o>.</span><span class=n>_solve_wto</span><span class=p>(</span><span class=n>func</span><span class=p>,</span> <span class=mi>1000</span><span class=p>,</span> <span class=mi>300000</span><span class=p>,</span> <span class=n>xtol</span><span class=o>=</span><span class=mf>0.1</span><span class=p>)</span>
     <span class=bp>self</span><span class=o>.</span><span class=n>_warn_gt_rating_not_converged</span><span class=p>()</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.WeightEstimation class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">WeightEstimation</span> <a href=#PhlyGreen.Weight.Weight.Weight.WeightEstimation class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>WeightEstimation</span><span class=p>()</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Perform full aircraft weight estimation for the selected configuration.</p> <h5 id=PhlyGreen.Weight.Weight.Weight.WeightEstimation--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.WeightEstimation--returns title="Permanent link">&para;</a></h5> <p>float or str Converged take-off weight WTO, or a string if configuration is invalid.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>134</span>
-<span class=normal>135</span>
-<span class=normal>136</span>
-<span class=normal>137</span>
-<span class=normal>138</span>
-<span class=normal>139</span>
-<span class=normal>140</span>
-<span class=normal>141</span>
-<span class=normal>142</span>
-<span class=normal>143</span>
-<span class=normal>144</span>
-<span class=normal>145</span>
-<span class=normal>146</span>
-<span class=normal>147</span>
-<span class=normal>148</span>
-<span class=normal>149</span>
-<span class=normal>150</span>
-<span class=normal>151</span>
-<span class=normal>152</span>
-<span class=normal>153</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Perform full aircraft weight estimation for the selected configuration.</p> <h5 id=PhlyGreen.Weight.Weight.Weight.WeightEstimation--returns>Returns<a class=headerlink href=#PhlyGreen.Weight.Weight.Weight.WeightEstimation--returns title="Permanent link">&para;</a></h5> <p>float or str Converged take-off weight WTO, or a string if configuration is invalid.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>153</span>
 <span class=normal>154</span>
 <span class=normal>155</span>
 <span class=normal>156</span>
@@ -599,7 +582,26 @@
 <span class=normal>162</span>
 <span class=normal>163</span>
 <span class=normal>164</span>
-<span class=normal>165</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>WeightEstimation</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
+<span class=normal>165</span>
+<span class=normal>166</span>
+<span class=normal>167</span>
+<span class=normal>168</span>
+<span class=normal>169</span>
+<span class=normal>170</span>
+<span class=normal>171</span>
+<span class=normal>172</span>
+<span class=normal>173</span>
+<span class=normal>174</span>
+<span class=normal>175</span>
+<span class=normal>176</span>
+<span class=normal>177</span>
+<span class=normal>178</span>
+<span class=normal>179</span>
+<span class=normal>180</span>
+<span class=normal>181</span>
+<span class=normal>182</span>
+<span class=normal>183</span>
+<span class=normal>184</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>WeightEstimation</span><span class=p>(</span><span class=bp>self</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""</span>
 <span class=sd>     Perform full aircraft weight estimation for the selected configuration.</span>
 
@@ -632,24 +634,24 @@
     <span class=k>else</span><span class=p>:</span>
              <span class=k>return</span> <span class=s2>"Try a different configuration..."</span>
 </code></pre></div></td></tr></table></div> </details> </div> </div> <div class="doc doc-object doc-function"> <h3 id=PhlyGreen.Weight.Weight.Weight.powertrain_in_closure class="doc doc-heading"> <code class="doc-symbol doc-symbol-heading doc-symbol-method"></code> <span class="doc doc-object-name doc-function-name">powertrain_in_closure</span> <a href=#PhlyGreen.Weight.Weight.Weight.powertrain_in_closure class=headerlink title="Permanent link">&para;</a></h3> <div class="doc-signature highlight"><pre><span></span><code><span class=nf>powertrain_in_closure</span><span class=p>(</span><span class=n>WPT</span><span class=p>)</span>
-</code></pre></div> <div class="doc doc-contents "> <p>Powertrain mass to ADD to the take-off-weight closure [kg].</p> <p>Returns 0 when the structural model already contains the powertrain, so that the engines are not counted twice. <code>self.WPT</code> still holds the computed powertrain mass for reporting either way -- what changes is only whether it is added again.</p> <p>Class-I regressions are empty-weight fractions and so <em>do</em> include the powertrain (<code>Structures.includes_powertrain</code>); Class-II FLOPS sums airframe components only and does not. The behaviour is opt-in through <code>Weight.avoid_powertrain_double_count</code> so that enabling it is a deliberate act: it changes the take-off weight of every design that turns it on.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>168</span>
-<span class=normal>169</span>
-<span class=normal>170</span>
-<span class=normal>171</span>
-<span class=normal>172</span>
-<span class=normal>173</span>
-<span class=normal>174</span>
-<span class=normal>175</span>
-<span class=normal>176</span>
-<span class=normal>177</span>
-<span class=normal>178</span>
-<span class=normal>179</span>
-<span class=normal>180</span>
-<span class=normal>181</span>
-<span class=normal>182</span>
-<span class=normal>183</span>
-<span class=normal>184</span>
-<span class=normal>185</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>powertrain_in_closure</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>WPT</span><span class=p>):</span>
+</code></pre></div> <div class="doc doc-contents "> <p>Powertrain mass to ADD to the take-off-weight closure [kg].</p> <p>Returns 0 when the structural model already contains the powertrain, so that the engines are not counted twice. <code>self.WPT</code> still holds the computed powertrain mass for reporting either way -- what changes is only whether it is added again.</p> <p>Class-I regressions are empty-weight fractions and so <em>do</em> include the powertrain (<code>Structures.includes_powertrain</code>); Class-II FLOPS sums airframe components only and does not. The behaviour is opt-in through <code>Weight.avoid_powertrain_double_count</code> so that enabling it is a deliberate act: it changes the take-off weight of every design that turns it on.</p> <details class=mkdocstrings-source> <summary>Source code in <code>trunk/PhlyGreen/Weight/Weight.py</code></summary> <div class=highlight><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal>187</span>
+<span class=normal>188</span>
+<span class=normal>189</span>
+<span class=normal>190</span>
+<span class=normal>191</span>
+<span class=normal>192</span>
+<span class=normal>193</span>
+<span class=normal>194</span>
+<span class=normal>195</span>
+<span class=normal>196</span>
+<span class=normal>197</span>
+<span class=normal>198</span>
+<span class=normal>199</span>
+<span class=normal>200</span>
+<span class=normal>201</span>
+<span class=normal>202</span>
+<span class=normal>203</span>
+<span class=normal>204</span></pre></div></td><td class=code><div><pre><span></span><code><span class=k>def</span><span class=w> </span><span class=nf>powertrain_in_closure</span><span class=p>(</span><span class=bp>self</span><span class=p>,</span> <span class=n>WPT</span><span class=p>):</span>
 <span class=w>    </span><span class=sd>"""Powertrain mass to ADD to the take-off-weight closure [kg].</span>
 
 <span class=sd>    Returns 0 when the structural model already contains the powertrain, so that the</span>
