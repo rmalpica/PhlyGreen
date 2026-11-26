@@ -206,8 +206,6 @@ def fly_off_design(sized, range_nm, payload_kg=None, phi=None, state_of_health=N
     a = copy.deepcopy(sized)
     _set_state_of_health(a, state_of_health)
     e_bat_max, p_bat_max = _battery_limits(a)
-    if a.fuelcell is not None:
-        a.fuelcell.reset_adequacy()
     a.MissionInput["Range Mission"] = range_nm
     payload = w.WPayload if payload_kg is None else payload_kg
     a.MissionInput["Payload Weight"] = payload
@@ -222,6 +220,11 @@ def fly_off_design(sized, range_nm, payload_kg=None, phi=None, state_of_health=N
     wto, n, violations = w.WTO, 0, []
     for n in range(1, max_iter + 1):
         a.DesignWTOoS = design_ws * wto / w.WTO
+        # The fuel-cell power trackers keep the worst point of every mission flown since the
+        # last reset; clear them so they describe this iterate only (the first one is flown
+        # at the design MTOW, heavier than a shorter off-design mission).
+        if a.fuelcell is not None:
+            a.fuelcell.reset_adequacy()
         out = a.mission.EvaluateMission(wto)
         e_fuel = out[0] if isinstance(out, tuple) else out
         if e_fuel == 0:                                     # Class-II pack limit hit

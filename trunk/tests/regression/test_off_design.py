@@ -76,3 +76,27 @@ def test_wing_area_and_empty_mass_frozen(ex30, gt_hybrid):
     assert r.fuel_load == pytest.approx(fuel_at(r.WTO * 9.81 / S), abs=1.0)
     # the design wing loading (a wing shrunk with WTO) gives a different fuel load
     assert abs(fuel_at(gt_hybrid.DesignWTOoS) - r.fuel_load) > 2.0
+
+
+@pytest.mark.slow
+def test_fuel_cell_power_limit_describes_the_converged_mission(ex30):
+    """The fuel-cell power-limit check reports the converged off-design mission, not the
+    worst of the iterates (the first one is flown at the design MTOW)."""
+    import copy
+    import re
+    sized = ex30.fc_battery_design()
+    state = {"fc_voltage_loss": 0.08}                      # degraded: the stack is power-limited
+    r = ex30.fly_off_design(sized, 300.0, state_of_health=state)
+    assert r.WTO < sized.weight.WTO
+    reported = float(re.search(r"demand up to ([0-9.]+)",
+                               next(v for v in r.violations if "power-limited" in v)).group(1))
+
+    a = copy.deepcopy(sized)
+    ex30._set_state_of_health(a, state)
+    a.MissionInput["Range Mission"] = 300.0
+    a.mission.size_battery_pack = False
+    a.mission.InitializeProfile()
+    a.DesignWTOoS = sized.DesignWTOoS * r.WTO / sized.weight.WTO     # design wing area
+    a.fuelcell.reset_adequacy()
+    a.mission.EvaluateMission(r.WTO)
+    assert reported == pytest.approx(a.fuelcell._worst_load_ratio, abs=2e-3)
