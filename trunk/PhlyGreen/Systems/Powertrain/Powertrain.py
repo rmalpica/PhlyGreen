@@ -555,7 +555,10 @@ class Powertrain:
         prof, perf = m.profile, self.aircraft.performance
         WTO, WS, DISA = self.aircraft.weight.WTO, self.aircraft.DesignWTOoS, m.DISA
         t = np.concatenate([s.t for s in sols])
-        beta = np.concatenate([s.y[-1] for s in sols])
+        # Beta is y[1] of [Ef, Beta] and y[2] of [Ef, EBat, Beta(, it, T)]: with a Class-II
+        # battery y[-1] is the battery temperature, not the mass fraction.
+        beta_idx = 1 if sols[0].y.shape[0] == 2 else 2
+        beta = np.concatenate([s.y[beta_idx] for s in sols])
         alt = np.array([float(prof.Altitude(x)) for x in t])
         vel = np.array([float(prof.Velocity(x)) for x in t])
         pe = np.array([float(prof.PowerExcess(x)) for x in t])

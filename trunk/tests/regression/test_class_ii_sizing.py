@@ -2,6 +2,8 @@
 
 import warnings
 
+import numpy as np
+
 import pytest
 
 import PhlyGreen as pg
@@ -124,6 +126,45 @@ def test_nominal_far_from_the_sized_rating_warns():
         warnings.simplefilter("always")
         aircraft.powertrain.report_class_ii_sizing()
     assert not any("not the weighed one" in str(w.message) for w in caught)
+
+
+@pytest.mark.parametrize("states", [
+    ('Ef', 'Beta'),                          # Traditional
+    ('Ef', 'EBat', 'Beta'),                  # Class-I battery hybrid
+    ('Ef', 'EBat', 'Beta', 'it', 'T'),       # Class-II battery hybrid: y[-1] is the temperature
+])
+def test_thermal_power_timeline_reads_the_mass_fraction(monkeypatch, states):
+    """The GT sizing report must evaluate the power at the mass fraction Beta, whatever the
+    length of the mission state vector. With a Class-II battery the last state is the battery
+    temperature (~300 K), which once made report_class_ii_sizing flag a correctly sized GT as
+    UNDERSIZED with a load ratio of ~1e5."""
+    from types import SimpleNamespace
+    flags, kwargs = sc.hybrid_parallel_config()
+    aircraft = pg.build_aircraft()
+    aircraft.Configuration = flags['Configuration']; aircraft.HybridType = flags['HybridType']
+    aircraft.AircraftType = flags['AircraftType']
+    aircraft.ReadInput(**kwargs)
+    aircraft.weight.WTO = 20000.0
+    aircraft.DesignWTOoS = 3000.0
+
+    t = np.linspace(0.0, 600.0, 5)
+    beta = np.linspace(0.99, 0.95, 5)
+    values = {'Ef': np.linspace(0.0, 1e9, 5), 'EBat': np.linspace(0.0, 1e8, 5), 'Beta': beta,
+              'it': np.linspace(0.0, 1e5, 5), 'T': np.full(5, 300.0)}
+    aircraft.mission.integral_solution = [
+        SimpleNamespace(t=t, y=np.array([values[s] for s in states]))]
+
+    seen = []
+
+    def fake_powoto(WS, beta_i, *args):
+        seen.append(beta_i)
+        return 100.0
+    monkeypatch.setattr(aircraft.performance, 'PoWTO', fake_powoto)
+    monkeypatch.setattr(aircraft.powertrain, 'Hybrid',
+                        lambda phi, alt, vel, pwr: np.ones(7))
+
+    aircraft.powertrain._thermal_power_timeline()
+    np.testing.assert_array_equal(seen, beta)
 
 
 def test_rbf_propeller_rpm_reaches_the_model(monkeypatch):
